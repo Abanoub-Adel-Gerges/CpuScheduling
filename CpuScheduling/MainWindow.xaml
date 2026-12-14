@@ -2,6 +2,7 @@
   xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
   xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
   xmlns:v="clr-namespace:CpuScheduling.Views"
+  Icon="pack://application:,,,/Icon/Icon.ico"
   Title="CPU Scheduling Simulator" Width="1200" Height="780" MinWidth="950" MinHeight="650"
   Background="#EEF2F8" FontFamily="Segoe UI" FontSize="13">
     <Window.Resources>
