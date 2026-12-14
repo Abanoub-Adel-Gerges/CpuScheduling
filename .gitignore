@@ -1,0 +1,11 @@
+# Build and intermediate folders (anywhere in the repo)
+[Bb]in/
+[Oo]bj/
+
+# Visual Studio & WPF artifacts
+.vs/
+*.user
+*.userosscache
+*.suo
+*.cache
+*.log
