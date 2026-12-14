@@ -1,0 +1,32 @@
+{
+  "Algorithm": "FCFS",
+  "Processes": [
+    {
+      "Id": "P2",
+      "Arrival": 0,
+      "Burst": 3,
+      "Priority": 1,
+      "Queue": 1
+    },
+    {
+      "Id": "P3",
+      "Arrival": 0,
+      "Burst": 3,
+      "Priority": 1,
+      "Queue": 1
+    },
+    {
+      "Id": "P1",
+      "Arrival": 0,
+      "Burst": 24,
+      "Priority": 1,
+      "Queue": 1
+    }
+  ],
+  "Queues": [],
+  "Quantum": 0,
+  "Preemptive": false,
+  "Aging": 0,
+  "TimeSliced": false,
+  "Feedback": false
+}

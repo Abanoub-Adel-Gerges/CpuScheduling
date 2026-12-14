@@ -30,6 +30,7 @@ public class Segment
     public string? ProcessId { get; init; }
     public int Start { get; init; }
     public int Queue { get; init; }
+    public bool IsFcfs { get; init; }
     public int End { get; set; }
 }
 

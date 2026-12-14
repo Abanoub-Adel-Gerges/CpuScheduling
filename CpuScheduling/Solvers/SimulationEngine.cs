@@ -51,6 +51,7 @@ public class SimulationEngine
                 {
                     // Feedback: a process that used its whole quantum moves one queue down.
                     if (feedback && current.Level < policies.Count - 1) current.Level++;
+                    preemptions++;
                     Enqueue(current, true);
                     running = null;
                 }
@@ -86,11 +87,15 @@ public class SimulationEngine
                 running = best;
                 ready.Remove(best);
                 longestWait = Math.Max(longestWait, now - best.ReadySince);
-                foreach (var w in ready.Where(w => w.Input.Arrival < best.Input.Arrival)) w.Overtaken++;
+                // FCFS and RR give equal ranks, so only rank or queue priority can pass a process over.
+                foreach (var w in ready.Where(w => w.Input.Arrival < best.Input.Arrival))
+                    if ((!timeSliced && best.Level < w.Level) ||
+                        (best.Level == w.Level && policy.Rank(best, now) < policy.Rank(w, now)))
+                        w.PassedBy.Add(best.Input.Id);
                 best.Rank = policy.Rank(best, now);
                 best.Used = 0;
                 if (best.Start < 0) best.Start = now;
-                gantt.Add(new Segment { ProcessId = best.Input.Id, Queue = multi ? best.Level + 1 : 0, Start = now, End = now });
+                gantt.Add(new Segment { ProcessId = best.Input.Id, Queue = multi ? best.Level + 1 : 0, IsFcfs = policy is FcfsPolicy, Start = now, End = now });
             }
             else if (running == null && gantt.LastOrDefault() is not { ProcessId: null })
                 gantt.Add(new Segment { Start = now, End = now });
@@ -121,7 +126,7 @@ public class SimulationEngine
         // Each new CPU block after the first counts as a switch, as on lecture slide 5.19.
         int switches = Math.Max(0, gantt.Count(g => g.ProcessId != null) - 1);
         return new SimulationResult(gantt, results, switches, preemptions, longestWait,
-            all.Where(s => s.Overtaken >= 2).Select(s => s.Input.Id).ToList());
+            all.Where(s => s.PassedBy.Count >= 3).Select(s => s.Input.Id).ToList());
     }
 
     private static void Validate(SimulationRequest r)

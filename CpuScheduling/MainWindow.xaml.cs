@@ -1,4 +1,7 @@
 using System.Collections.ObjectModel;
+using System.IO;
+using System.Text.Json;
+using Microsoft.Win32;
 using System.Windows;
 using System.Windows.Controls;
 using CpuScheduling.Models;
@@ -39,6 +42,8 @@ public partial class MainWindow : Window
 
         QuantumPanel.Visibility = Show(priority || Selected == Algorithm.RR);
         QuantumLabel.Text = priority ? "Quantum for equal priorities (0 = none)" : "Time quantum (q)";
+        // Equal priorities run without a quantum unless one is entered.
+        QuantumBox.Text = priority ? "0" : "4";
         PreemptiveBox.Visibility = Show(priority);
         AgingPanel.Visibility = Show(priority || multi);
         QueuePanel.Visibility = Show(multi);
@@ -61,17 +66,7 @@ public partial class MainWindow : Window
         ClearResults();
         try
         {
-            if (!ProcessGrid.CommitEdit(DataGridEditingUnit.Row, true) || !QueueGrid.CommitEdit(DataGridEditingUnit.Row, true))
-                throw new ArgumentException("Correct the highlighted table cell. Whole numbers are required.");
-            for (int i = 0; i < _processes.Count; i++)
-                if (string.IsNullOrWhiteSpace(_processes[i].Id)) _processes[i].Id = $"P{i + 1}";
-            ProcessGrid.Items.Refresh();
-
-            bool usesQuantum = QuantumPanel.Visibility == Visibility.Visible;
-            var request = new SimulationRequest(Selected, _processes.ToList(), _queues.ToList(),
-                usesQuantum ? Read(QuantumBox) : 0, PreemptiveBox.IsChecked == true,
-                AgingPanel.Visibility == Visibility.Visible ? Read(AgingBox) : 0, TimeSlicedBox.IsChecked == true,
-                FeedbackBox.IsChecked == true);
+            var request = BuildRequest();
 
             var result = _engine.Run(request);
             Chart.Show(result.Gantt);
@@ -87,20 +82,65 @@ public partial class MainWindow : Window
         }
     }
 
+    private SimulationRequest BuildRequest()
+    {
+        if (!ProcessGrid.CommitEdit(DataGridEditingUnit.Row, true) || !QueueGrid.CommitEdit(DataGridEditingUnit.Row, true))
+            throw new ArgumentException("Correct the highlighted table cell. Whole numbers are required.");
+        for (int i = 0; i < _processes.Count; i++)
+            if (string.IsNullOrWhiteSpace(_processes[i].Id)) _processes[i].Id = $"P{i + 1}";
+        ProcessGrid.Items.Refresh();
+
+        bool usesQuantum = QuantumPanel.Visibility == Visibility.Visible;
+        return new SimulationRequest(Selected, _processes.ToList(), _queues.ToList(),
+            usesQuantum ? Read(QuantumBox) : 0, PreemptiveBox.IsChecked == true,
+            AgingPanel.Visibility == Visibility.Visible ? Read(AgingBox) : 0, TimeSlicedBox.IsChecked == true,
+            FeedbackBox.IsChecked == true);
+    }
+
     private void OnRandom(object sender, RoutedEventArgs e)
+    {
+        Apply(_generator.Generate());
+        OnRun(sender, e);
+    }
+
+    private void Apply(SimulationRequest r)
     {
         ProcessGrid.CancelEdit(DataGridEditingUnit.Row);
         QueueGrid.CancelEdit(DataGridEditingUnit.Row);
-        var r = _generator.Generate();
         ProcessGrid.ItemsSource = _processes = new(r.Processes);
-        QueueGrid.ItemsSource = _queues = new(r.Queues);
+        if (r.Queues.Count > 0) QueueGrid.ItemsSource = _queues = new(r.Queues);
         AlgorithmBox.SelectedItem = r.Algorithm;
         QuantumBox.Text = r.Quantum.ToString();
         AgingBox.Text = r.Aging.ToString();
         PreemptiveBox.IsChecked = r.Preemptive;
         TimeSlicedBox.IsChecked = r.TimeSliced;
-        FeedbackBox.IsChecked = r.Feedback;
-        OnRun(sender, e);
+        if (r.Algorithm == Algorithm.MultilevelQueue) FeedbackBox.IsChecked = r.Feedback;
+    }
+
+    private void OnSave(object sender, RoutedEventArgs e)
+    {
+        var dialog = new SaveFileDialog { InitialDirectory = SimulationStorage.Folder, Filter = "Simulation (*.json)|*.json", FileName = "simulation.json" };
+        if (dialog.ShowDialog(this) != true) return;
+        try { SimulationStorage.Save(dialog.FileName, BuildRequest()); }
+        catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show(this, ex.Message, "Cannot save simulation");
+        }
+    }
+
+    private void OnLoad(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog { InitialDirectory = SimulationStorage.Folder, Filter = "Simulation (*.json)|*.json" };
+        if (dialog.ShowDialog(this) != true) return;
+        try
+        {
+            Apply(SimulationStorage.Load(dialog.FileName));
+            OnRun(sender, e);
+        }
+        catch (Exception ex) when (ex is JsonException or IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show(this, ex.Message, "Cannot load simulation");
+        }
     }
 
     private static int Read(TextBox box) => int.TryParse(box.Text, out int value)

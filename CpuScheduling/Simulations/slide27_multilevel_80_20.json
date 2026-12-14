@@ -1,0 +1,45 @@
+{
+  "Algorithm": "MultilevelQueue",
+  "Processes": [
+    {
+      "Id": "P1",
+      "Arrival": 0,
+      "Burst": 20,
+      "Priority": 1,
+      "Queue": 1
+    },
+    {
+      "Id": "P2",
+      "Arrival": 0,
+      "Burst": 12,
+      "Priority": 1,
+      "Queue": 1
+    },
+    {
+      "Id": "P3",
+      "Arrival": 0,
+      "Burst": 6,
+      "Priority": 1,
+      "Queue": 2
+    }
+  ],
+  "Queues": [
+    {
+      "Algorithm": "RR",
+      "Quantum": 4,
+      "Preemptive": false,
+      "TimeSlice": 8
+    },
+    {
+      "Algorithm": "FCFS",
+      "Quantum": 0,
+      "Preemptive": false,
+      "TimeSlice": 2
+    }
+  ],
+  "Quantum": 0,
+  "Preemptive": false,
+  "Aging": 0,
+  "TimeSliced": true,
+  "Feedback": false
+}

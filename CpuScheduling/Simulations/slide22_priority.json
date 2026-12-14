@@ -1,0 +1,46 @@
+{
+  "Algorithm": "Priority",
+  "Processes": [
+    {
+      "Id": "P1",
+      "Arrival": 0,
+      "Burst": 10,
+      "Priority": 3,
+      "Queue": 1
+    },
+    {
+      "Id": "P2",
+      "Arrival": 0,
+      "Burst": 1,
+      "Priority": 1,
+      "Queue": 1
+    },
+    {
+      "Id": "P3",
+      "Arrival": 0,
+      "Burst": 2,
+      "Priority": 4,
+      "Queue": 1
+    },
+    {
+      "Id": "P4",
+      "Arrival": 0,
+      "Burst": 1,
+      "Priority": 5,
+      "Queue": 1
+    },
+    {
+      "Id": "P5",
+      "Arrival": 0,
+      "Burst": 5,
+      "Priority": 2,
+      "Queue": 1
+    }
+  ],
+  "Queues": [],
+  "Quantum": 0,
+  "Preemptive": false,
+  "Aging": 0,
+  "TimeSliced": false,
+  "Feedback": false
+}

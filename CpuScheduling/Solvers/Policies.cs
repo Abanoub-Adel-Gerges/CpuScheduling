@@ -4,7 +4,9 @@ namespace CpuScheduling.Solvers;
 public class ProcessState
 {
     public required ProcessInput Input { get; init; }
-    public int Level, Remaining, Order, ReadySince, Used, Rank, Overtaken;
+    public int Level, Remaining, Order, ReadySince, Used, Rank;
+    /// <summary>Later arrivals that were selected ahead of this process because of their rank.</summary>
+    public HashSet<string> PassedBy { get; } = new();
     public int Start = -1, Completion;
 }
 

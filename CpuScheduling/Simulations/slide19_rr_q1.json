@@ -1,0 +1,18 @@
+{
+  "Algorithm": "RR",
+  "Processes": [
+    {
+      "Id": "P1",
+      "Arrival": 0,
+      "Burst": 10,
+      "Priority": 1,
+      "Queue": 1
+    }
+  ],
+  "Queues": [],
+  "Quantum": 1,
+  "Preemptive": false,
+  "Aging": 0,
+  "TimeSliced": false,
+  "Feedback": false
+}

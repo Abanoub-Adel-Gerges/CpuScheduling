@@ -130,6 +130,8 @@
                         </StackPanel>
                         <Button Content="Run simulation" Click="OnRun"/>
                         <Button Content="Random simulation" Click="OnRandom" Background="#B45309"/>
+            <Button Content="Save current simulation" Click="OnSave" Background="#0F766E"/>
+            <Button Content="Load simulation" Click="OnLoad" Background="#475569"/>
                     </StackPanel>
                 </ScrollViewer>
             </Border>
